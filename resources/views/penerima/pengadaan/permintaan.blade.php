@@ -592,7 +592,7 @@ MODAL DETAIL
         ['diajukan'],
         ['disetujui_koordinator', 'perlu_survei', 'perlu survei perbaikan', 'sesuai kebutuhan'],
         ['disetujui_kabid', 'sesuai standard'],
-        ['menunggu_keuangan','menunggu ppk', 'menunggu_ppk'],
+        // ['menunggu_keuangan','menunggu ppk', 'menunggu_ppk'],
         ['keuangan', 'anggaran tidak tersedia', 'sebagian anggaran'],
         ['menunggu_kpa', 'dipertimbangkan'],
         ['menunggu_direktur', 'disetujui'],
@@ -710,7 +710,7 @@ MODAL DETAIL
                                 ['label' => 'Diajukan',    'status' => 'diajukan',              'kolom' => 'created_at'],
                                 ['label' => 'Koordinator', 'status' => 'disetujui_koordinator', 'kolom' => 'diterima_at'],
                                 ['label' => 'Kabid',       'status' => 'disetujui_kabid',       'kolom' => 'disetujui_kabid_at'],
-                                ['label' => 'PPK',         'status' => 'menunggu_keuangan',     'kolom' => 'ppk_at'],
+                               
                                 ['label' => 'Keuangan',    'status' => 'keuangan',              'kolom' => 'disetujui_keuangan_at'],
                                 ['label' => 'KPA',         'status' => 'menunggu_kpa',          'kolom' => 'kpa'],
                                 ['label' => 'Direktur',    'status' => 'menunggu_direktur',     'kolom' => 'disetujui_direktur_at'],

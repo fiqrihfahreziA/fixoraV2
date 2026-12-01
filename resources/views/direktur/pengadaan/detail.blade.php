@@ -55,6 +55,48 @@
     $totalPengajuan = $pengajuan->total_pengajuan ?? 0;
     $totalSetuju = $pengajuan->total_disetujui_direktur ?? $totalPengajuan;
     $catatanDirektur = $pengajuan->catatan_direktur ?? null;
+
+    // Status per verifikator => [label, tone]
+    $verdict = fn($ok, $no) => $ok ? ['Disetujui', 'success'] : ($no ? ['Ditolak', 'danger'] : ['Menunggu', 'warning']);
+    $has = fn($v, $w) => str_contains(strtolower((string) $v), $w);
+    $initials = function ($name) {
+        $out = '';
+        foreach (array_slice(array_filter(preg_split('/\s+/', trim((string) $name))), 0, 2) as $w) { $out .= mb_strtoupper(mb_substr($w, 0, 1)); }
+        return $out ?: '?';
+    };
+    $pg = $pengajuan->karyawan ?? null;
+
+    // Verifikator: tiap blok punya warna & ikon sendiri
+    $verifiers = [
+        [
+            'key' => 'penerima', 'title' => 'Penerima', 'icon' => 'bi-box-arrow-in-down',
+            'person' => $pengajuan->penerima ?? null,
+            'bidang' => $pengajuan->penerima->bidang->nama_bidang ?? null,
+            'verdict' => $verdict(($pengajuan->log_status_penerima ?? '') == 'disetujui_koordinator', ($pengajuan->status_penerimaan ?? '') == 'ditolak' || $st === 'ditolak_penerima'),
+            'note' => $pengajuan->catatan_unit ?? null,
+        ],
+        [
+            'key' => 'kabid', 'title' => 'Kepala Bidang', 'icon' => 'bi-person-badge',
+            'person' => $pengajuan->atasan ?? null,
+            'bidang' => $pengajuan->atasan->bidang->nama_bidang ?? null,
+            'verdict' => $verdict(($pengajuan->log_status_atasan ?? '') == 'disetujui_kabid', $has($pengajuan->log_status_atasan ?? '', 'ditolak')),
+            'note' => $pengajuan->catatan_bidang ?? null,
+        ],
+        [
+            'key' => 'keuangan', 'title' => 'Kepala Keuangan', 'icon' => 'bi-cash-coin',
+            'person' => $pengajuan->keuangan ?? null,
+            'bidang' => null,
+            'verdict' => $verdict(($pengajuan->log_status_keuangan ?? '') == 'disetujui_keuangan', ($pengajuan->log_status_keuangan ?? '') == 'ditolak' || $st === 'ditolak_keuangan'),
+            'note' => $pengajuan->catatan_keuangan ?? null,
+        ],
+        [
+            'key' => 'kpa', 'title' => 'KPA', 'icon' => 'bi-shield-check',
+            'person' => $pengajuan->kpa ?? null,
+            'bidang' => null,
+            'verdict' => $verdict(($pengajuan->log_kpa ?? '') == 'Disetujui oleh KPA', $has($pengajuan->log_kpa ?? '', 'ditolak')),
+            'note' => $pengajuan->catatan_kpa ?? null,
+        ],
+    ];
 @endphp
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -129,36 +171,53 @@
         <div class="col-lg-8">
             <article class="dx-memo">
 
-                <section class="dx-sec">
-                    <h2 class="dx-h2">Pengaju</h2>
-                    <dl class="dx-dl">
-                        <div><dt>Nama</dt><dd>{{ $pengajuan->karyawan->nama ?? '-' }}</dd></div>
-                        <div><dt>Jabatan</dt><dd>{{ $pengajuan->karyawan->jabatan ?? '-' }}</dd></div>
-                        <div><dt>Bidang</dt><dd>{{ $pengajuan->bidang->nama_bidang ?? '-' }}</dd></div>
-                        <div><dt>Instalasi</dt><dd>{{ $pengajuan->instalasi ?? '-' }}</dd></div>
-                    </dl>
+                <section class="dx-sec dx-ver dx-ver-pengaju">
+                    <h2 class="dx-h2 dx-ver-title">
+                        <span class="dx-ver-ico"><i class="bi bi-person-up"></i></span>
+                        Pengaju
+                    </h2>
+                    <div class="dx-ver-body">
+                        <div class="dx-pg">
+                            <span class="dx-pg-avatar" aria-hidden="true">{{ $initials($pg->nama ?? '') }}</span>
+                            <div class="dx-ver-who">
+                                <div class="dx-ver-name dx-pg-name">{{ $pg->nama ?? '-' }}</div>
+                                <div class="dx-ver-sub">{{ $pg->jabatan ?? '-' }}</div>
+                            </div>
+                        </div>
+                        <div class="dx-chips">
+                            <span class="dx-chip"><i class="bi bi-diagram-3"></i> {{ $pengajuan->bidang->nama_bidang ?? '-' }}</span>
+                            <span class="dx-chip"><i class="bi bi-hospital"></i> {{ $pengajuan->instalasi ?? '-' }}</span>
+                            <span class="dx-chip"><i class="bi bi-calendar3"></i> {{ $fmtDate($pengajuan->created_at ?? null) ?? '-' }}</span>
+                        </div>
+                    </div>
                 </section>
 
-                <section class="dx-sec">
-                    <h2 class="dx-h2">Penerima</h2>
-                    <dl class="dx-dl">
-                        <div><dt>Nama</dt><dd>{{ $pengajuan->penerima->nama ?? 'Belum ditentukan' }}</dd></div>
-                        <div><dt>Jabatan</dt><dd>{{ $pengajuan->penerima->jabatan ?? 'Belum ditentukan' }}</dd></div>
-                        <div><dt>Bidang</dt><dd>{{ $pengajuan->penerima->bidang->nama_bidang ?? 'Belum ditentukan' }}</dd></div>
-                        <div>
-                            <dt>Status penerimaan</dt>
-                            <dd>
-                                @if(($pengajuan->status_penerimaan ?? '') == 'diterima')
-                                    <span class="dx-pill dx-pill-success dx-pill-sm">Sudah menerima</span>
-                                @elseif(($pengajuan->status_penerimaan ?? '') == 'ditolak')
-                                    <span class="dx-pill dx-pill-danger dx-pill-sm">Ditolak</span>
-                                @else
-                                    <span class="dx-pill dx-pill-warning dx-pill-sm">Menunggu konfirmasi</span>
-                                @endif
-                            </dd>
+                {{-- Verifikator: tatanan sama, tiap peran punya warna + ikon, ringkas --}}
+                @foreach($verifiers as $v)
+                @php
+                    [$vLabel, $vTone] = $v['verdict'];
+                    $p = $v['person'];
+                    $sub = collect([$p->jabatan ?? null, $v['bidang']])->filter()->implode(' · ');
+                @endphp
+                <section class="dx-sec dx-ver dx-ver-{{ $v['key'] }}">
+                    <h2 class="dx-h2 dx-ver-title">
+                        <span class="dx-ver-ico"><i class="bi {{ $v['icon'] }}"></i></span>
+                        {{ $v['title'] }}
+                    </h2>
+                    <div class="dx-ver-body">
+                        <div class="dx-ver-row">
+                            <div class="dx-ver-who">
+                                <div class="dx-ver-name">{{ $p->nama ?? 'Belum ditentukan' }}</div>
+                                @if($sub)<div class="dx-ver-sub">{{ $sub }}</div>@endif
+                            </div>
+                            <span class="dx-pill dx-pill-{{ $vTone }} dx-pill-sm">{{ $vLabel }}</span>
                         </div>
-                    </dl>
+                        <p class="dx-ver-note {{ empty($v['note']) ? 'is-empty' : '' }}">
+                            {{ $v['note'] ?: 'Tidak ada catatan' }}
+                        </p>
+                    </div>
                 </section>
+                @endforeach
 
                 <section class="dx-sec">
                     <h2 class="dx-h2">Alasan justifikasi</h2>
@@ -189,9 +248,9 @@
                                         <div class="dx-item-name">{{ $item->nama_barang ?? '-' }}</div>
                                         <div class="dx-item-spec">{{ $item->spesifikasi ?? '-' }}</div>
                                     </td>
-                                    <td class="text-center">{{ $item->jumlah ?? 0 }} {{ $item->satuan ?? 'Unit' }}</td>
-                                    <td class="text-end">Rp {{ $rp($item->harga_satuan ?? 0) }}</td>
-                                    <td class="text-end dx-strong">Rp {{ $rp($item->harga ?? 0) }}</td>
+                                    <td class="text-center text-nowrap">{{ $item->jumlah ?? 0 }} {{ $item->satuan ?? 'Unit' }}</td>
+                                    <td class="text-end text-nowrap">Rp {{ $rp($item->harga_satuan ?? 0) }}</td>
+                                    <td class="text-end text-nowrap dx-strong">Rp {{ $rp($item->harga ?? 0) }}</td>
                                 </tr>
                                 @empty
                                 <tr><td colspan="4" class="text-center dx-empty">Belum ada barang pada pengajuan ini.</td></tr>
@@ -291,10 +350,10 @@
 <style>
 /* ===== Token (indigo selaras dengan navbar layout) ===== */
 .dx, .dx-modal {
-    --ink: #231F5C;          /* indigo tua */
+    --ink: #231F5C;
     --ink-2: #3A2F85;
-    --accent: #5B4BC4;       /* violet untuk aksen di latar putih */
-    --gold: #D9BF86;         /* hanya dipakai di panel gelap */
+    --accent: #5B4BC4;
+    --gold: #D9BF86;
     --tint: #F5F4FB;
     --line: #E6E4F0;
     --text: #25233A;
@@ -303,8 +362,8 @@
     --bad: #A63D40;
     --warn: #A06E1C;
     --info: #3B6790;
-    --rail-top: 88px;        /* sesuaikan dengan tinggi navbar */
-    font-family: inherit;    /* ikut font layout */
+    --rail-top: 88px;
+    font-family: inherit;
     color: var(--text);
 }
 .dx-title, .dx-h2, .dx-amount, .dx-modal .modal-title, .dx-table tfoot td:last-child {
@@ -317,11 +376,11 @@
 .dx-back { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); text-decoration: none; font-size: .88rem; font-weight: 500; margin-bottom: 14px; }
 .dx-back:hover { color: var(--accent); }
 .dx-header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.dx-title { font-size: 2.4rem; font-weight: 500; letter-spacing: -.01em; margin: 0; color: var(--ink); line-height: 1.1; }
+.dx-title { font-size: 2.4rem; font-weight: 500; letter-spacing: -.01em; margin: 0; color: var(--ink); line-height: 1.1; word-break: break-word; }
 .dx-sub { color: var(--muted); margin: 8px 0 30px; font-size: .95rem; }
 
 /* ===== Pill ===== */
-.dx-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-weight: 600; font-size: .82rem; border: 1px solid transparent; }
+.dx-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-weight: 600; font-size: .82rem; border: 1px solid transparent; white-space: nowrap; }
 .dx-pill i { font-size: 6px; }
 .dx-pill-sm { padding: 3px 11px; font-size: .76rem; }
 .dx-pill-success { background: #E8F3ED; color: var(--ok);   border-color: #CBE3D6; }
@@ -330,7 +389,7 @@
 .dx-pill-info    { background: #E8EFF6; color: var(--info); border-color: #CDDCEA; }
 .dx-pill-neutral { background: #EEEEF3; color: var(--muted); border-color: var(--line); }
 
-/* ===== Memo: datar di atas kontainer putih layout, tanpa kartu bersarang ===== */
+/* ===== Memo ===== */
 .dx-sec { display: grid; grid-template-columns: 140px 1fr; gap: 10px 28px; padding: 28px 0; border-top: 1px solid var(--line); }
 .dx-sec:first-child { border-top: 0; padding-top: 6px; }
 .dx-sec-wide { grid-template-columns: 1fr; }
@@ -340,6 +399,31 @@
 .dx-dl { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 28px; margin: 0; }
 .dx-dl dt { font-size: .78rem; color: var(--muted); font-weight: 500; margin-bottom: 2px; }
 .dx-dl dd { margin: 0; font-weight: 500; color: var(--text); }
+
+/* ===== Verifikator: ringkas + pembeda warna per peran ===== */
+.dx-ver { padding: 18px 0; align-items: start; }
+.dx-ver-penerima { --vc: #0F766E; --vt: #E6F4F2; }
+.dx-ver-kabid    { --vc: #5B4BC4; --vt: #EEEBFB; }
+.dx-ver-keuangan { --vc: #A06E1C; --vt: #F8F0DF; }
+.dx-ver-kpa      { --vc: #2F6BA8; --vt: #E7F0F9; }
+.dx-ver-pengaju  { --vc: #231F5C; --vt: #ECEBF5; }
+
+.dx-pg { display: flex; align-items: center; gap: 12px; }
+.dx-pg-avatar { flex: 0 0 42px; height: 42px; border-radius: 50%; background: var(--vc); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; font-size: .85rem; letter-spacing: .02em; }
+.dx-pg-name { font-size: 1.05rem; }
+.dx-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.dx-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; background: var(--tint); border: 1px solid var(--line); font-size: .82rem; font-weight: 500; color: var(--text); }
+.dx-chip i { color: var(--vc); font-size: .85rem; }
+
+.dx-ver-title { display: flex; align-items: center; gap: 10px; font-size: .98rem; line-height: 1.25; }
+.dx-ver-ico { flex: 0 0 30px; height: 30px; border-radius: 9px; background: var(--vt); color: var(--vc); display: inline-flex; align-items: center; justify-content: center; font-size: .95rem; }
+
+.dx-ver-body { border-left: 3px solid var(--vc); padding: 2px 0 2px 16px; min-width: 0; }
+.dx-ver-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.dx-ver-name { font-weight: 600; line-height: 1.35; }
+.dx-ver-sub { font-size: .82rem; color: var(--muted); margin-top: 1px; }
+.dx-ver-note { margin: 8px 0 0; font-size: .88rem; line-height: 1.55; color: #433F5C; }
+.dx-ver-note.is-empty { color: var(--muted); font-style: italic; }
 
 /* ===== Tabel ===== */
 .dx-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
@@ -400,7 +484,7 @@
 .is-current .dx-step-note { color: var(--accent); font-weight: 600; }
 .is-rejected .dx-step-note { color: var(--bad); }
 
-/* ===== Modal (dipindah ke <body> lewat JS; z-index bawaan Bootstrap sudah cukup) ===== */
+/* ===== Modal ===== */
 .dx-modal .modal-content { border: 0; border-radius: 18px; overflow: hidden; box-shadow: 0 34px 80px -24px rgba(35,31,92,.55); }
 .dx-modal .modal-header { padding: 26px 30px 6px; border: 0; }
 .dx-modal .modal-title { font-size: 1.6rem; font-weight: 500; color: var(--ink); }
@@ -426,6 +510,7 @@
 }
 @media (max-width: 767.98px) {
     .dx-sec { grid-template-columns: 1fr; gap: 12px; padding: 24px 0; }
+    .dx-ver { padding: 18px 0; }
 }
 @media (max-width: 575.98px) {
     .dx-title { font-size: 1.9rem; }
@@ -437,8 +522,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
-    // FIX modal: pindahkan ke <body> supaya sejajar dengan backdrop Bootstrap
-    // dan tidak terjebak di stacking context layout (sidebar/transform/z-index).
+    // Pindahkan modal ke <body> agar sejajar dengan backdrop Bootstrap
     document.querySelectorAll('.dx-modal').forEach(function (modal) {
         document.body.appendChild(modal);
     });

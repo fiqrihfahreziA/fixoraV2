@@ -28,7 +28,32 @@
                     <h5 class="mb-0"><i class="bi bi-person-circle"></i> Profile Saya</h5>
                 </div>
                 <div class="card-body">
+                    
+                                        {{-- NOTIFIKASI TELEGRAM --}}
+                    <div class="alert alert-info mt-4 mb-0">
+                        <h6 class="fw-bold">
+                            <i class="bi bi-telegram"></i> Notifikasi Telegram
+                        </h6>
 
+                        @if($authUser->telegram_chat_id)
+                            <p class="mb-2 text-success">
+                                <i class="bi bi-check-circle-fill"></i>
+                                Telegram sudah terhubung.
+                            </p>
+                        @else
+                            <p class="mb-2">
+                                Hubungkan Telegram agar Direktur menerima pemberitahuan
+                                ketika ada pengajuan yang perlu diperiksa.
+                            </p>
+
+                            <a href="{{ route('direktur.telegram.connect') }}"
+                               class="btn btn-info text-white">
+                                <i class="bi bi-telegram"></i>
+                                Hubungkan Telegram
+                            </a>
+                        @endif
+                    </div>
+                    
                     <form action="{{ route('direktur.profile.karyawan.update') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         @method('PUT')

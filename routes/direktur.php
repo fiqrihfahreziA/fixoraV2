@@ -34,10 +34,10 @@ Route::middleware(['auth', 'role:direktur'])
         Route::get('/reporth/pengadaan', [direkturController::class, 'reportPengadaan'])->name('reportPengadaan');
         Route::get('/pengadaannn/export', [direkturController::class, 'exportExcel'])
             ->name('export.csv');
-             Route::get('/profile-saya', [direkturController::class, 'editprofile'])->name('profile.karyawan.edit');
-         Route::put('/profile-saya', [direkturController::class, 'updateprofile'])->name('profile.karyawan.update');
+        Route::get('/profile-saya', [direkturController::class, 'editprofile'])->name('profile.karyawan.edit');
+        Route::put('/profile-saya', [direkturController::class, 'updateprofile'])->name('profile.karyawan.update');
         Route::get('/chart', [direkturController::class, 'chart'])->name('chart');
-
+        Route::get('/telegram/connect', [\App\Http\Controllers\TelegramController::class,'connect'])->name('telegram.connect');
     });
 
 Route::post('/telegram/webhook', [

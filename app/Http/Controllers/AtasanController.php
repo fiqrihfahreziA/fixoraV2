@@ -618,8 +618,8 @@ public function verifikasi(Request $request, $id)
             // Cari PPK berdasarkan role atau role2
             // Hanya user yang sudah menghubungkan Telegram
             $ppks = User::where(function ($query) {
-                    $query->where('role', 'ppk')
-                          ->orWhere('role2', 'ppk');
+                    $query->where('role', 'keuangan')
+                          ->orWhere('role2', 'keuangan');
                 })
                 ->whereNotNull('telegram_chat_id')
                 ->get();

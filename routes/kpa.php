@@ -23,6 +23,10 @@ Route::middleware(['auth', 'role:kpa'])
     Route::get('/kpa/reporta/pengadaan', [KpaController::class, 'reportPengadaan'])->name('reportPengadaan');
      Route::get('/profile-saya', [KpaController::class, 'editprofile'])->name('profile.karyawan.edit');
     Route::put('/profile-saya', [KpaController::class, 'updateprofile'])->name('profile.karyawan.update');
+    Route::get('/telegram/connect', [
+    \App\Http\Controllers\TelegramController::class,
+    'connect'
+])->name('telegram.connect');
     });
 Route::post('/telegram/webhook', [
     TelegramController::class,

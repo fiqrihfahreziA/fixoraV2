@@ -574,15 +574,13 @@ public function index(Request $request)
     }
 
 
-    
+
+
 
 public function verifikasi(Request $request, $id)
 {
     $validated = $request->validate([
-        'status_verifikasi' => [
-            'required',
-            'in:disetujui,sebagian,ditunda,ditolak',
-        ],
+        'status_verifikasi' => 'required|in:disetujui,sebagian,ditunda,ditolak',
         'catatan_verifikasi' => 'required|string|min:5|max:255',
         'kpa_id' => 'required|integer',
     ]);
@@ -590,7 +588,6 @@ public function verifikasi(Request $request, $id)
     try {
         $pengajuan = Pengajuan::findOrFail($id);
 
-        // Mapping status tombol ke status database
         $statusMapping = [
             'disetujui' => 'menunggu_direktur',
             'sebagian'  => 'disetujui sebagian',
@@ -598,7 +595,6 @@ public function verifikasi(Request $request, $id)
             'ditolak'   => 'ditolak',
         ];
 
-        // Mapping log aktivitas KPA
         $logMapping = [
             'disetujui' => 'Disetujui oleh KPA',
             'sebagian'  => 'Disetujui sebagian oleh KPA',
@@ -616,26 +612,95 @@ public function verifikasi(Request $request, $id)
             'kpa'         => now(),
         ];
 
-        // Kalau disetujui penuh, total_disetujui_direktur otomatis
-        // diambil dari total_disetujui
         if ($pilihan === 'disetujui') {
             $data['total_disetujui_direktur'] = $pengajuan->total_disetujui;
         }
 
+        // SIMPAN VERIFIKASI KPA
         $pengajuan->update($data);
+
+        // ==========================================
+        // NOTIFIKASI HANYA JIKA STATUS MENUNGGU DIREKTUR
+        // ==========================================
+
+        if ($pengajuan->status === 'menunggu_direktur') {
+
+            $token = config('services.telegram.bot_token');
+
+            // Cari Direktur yang sudah menghubungkan Telegram
+            $direkturs = User::where(function ($query) {
+                    $query->where('role', 'direktur')
+                        ->orWhere('role2', 'direktur');
+                })
+                ->whereNotNull('telegram_chat_id')
+                ->where('telegram_chat_id', '!=', '')
+                ->get();
+
+            if (!$token) {
+
+                Log::error('Telegram KPA: Token bot kosong.');
+
+            } elseif ($direkturs->isEmpty()) {
+
+                Log::warning('Telegram KPA: Tidak ada Direktur yang terhubung Telegram.');
+
+            } else {
+
+                foreach ($direkturs as $direktur) {
+                    try {
+                        $response = Http::timeout(15)->post(
+                            "https://api.telegram.org/bot{$token}/sendMessage",
+                            [
+                                'chat_id' => $direktur->telegram_chat_id,
+                                'text' =>
+                                    "📢 PENGAJUAN MENUNGGU VERIFIKASI DIREKTUR\n\n"
+                                    . "Nomor Pengajuan: {$pengajuan->id}\n"
+                                    . "Status: MENUNGGU DIREKTUR\n"
+                                    . "Catatan KPA: {$validated['catatan_verifikasi']}\n"
+                                    . "Total Disetujui: Rp " . number_format($pengajuan->total_disetujui_direktur ?? 0, 0, ',', '.') . "\n\n"
+                                    . "Pengajuan telah disetujui oleh KPA dan menunggu pemeriksaan Direktur.\n\n"
+                                    . "Silakan buka aplikasi Fixora untuk melakukan verifikasi."
+                            ]
+                        );
+
+                        $hasil = $response->json();
+
+                        if (!$response->successful() || !($hasil['ok'] ?? false)) {
+                            Log::error('Telegram gagal dikirim ke Direktur', [
+                                'direktur_id' => $direktur->id,
+                                'response' => $hasil,
+                            ]);
+                        } else {
+                            Log::info('Notifikasi menunggu Direktur berhasil dikirim', [
+                                'direktur_id' => $direktur->id,
+                                'pengajuan_id' => $pengajuan->id,
+                            ]);
+                        }
+
+                    } catch (\Throwable $e) {
+                        Log::error('Error Telegram Direktur: ' . $e->getMessage());
+                    }
+                }
+            }
+        }
 
         return redirect()
             ->route('kpa.dashboard')
             ->with('success', 'Pengajuan berhasil diverifikasi!');
 
     } catch (\Throwable $e) {
+
         report($e);
+        Log::error('Gagal verifikasi KPA: ' . $e->getMessage());
 
         return back()
             ->withInput()
             ->with('error', 'Gagal verifikasi. Periksa log aplikasi.');
     }
 }
+
+
+
 
 public function reportPengadaan(Request $request)
     {

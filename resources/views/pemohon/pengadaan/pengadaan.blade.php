@@ -760,7 +760,7 @@
                                 ['label' => 'Diajukan',    'kolom' => 'created_at'],
                                 ['label' => 'Koordinator', 'kolom' => 'diterima_at'],
                                 ['label' => 'Kabid',       'kolom' => 'disetujui_kabid_at'],
-                                ['label' => 'PPK',         'kolom' => 'ppk_at'],
+                                // ['label' => 'PPK',         'kolom' => 'ppk_at'],
                                 ['label' => 'Keuangan',    'kolom' => 'disetujui_keuangan_at'], 
                                 ['label' => 'KPA',         'kolom' => 'kpa'],
                                 ['label' => 'Direktur',    'kolom' => 'disetujui_direktur_at'],

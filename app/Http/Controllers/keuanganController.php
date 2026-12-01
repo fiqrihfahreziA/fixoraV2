@@ -21,6 +21,9 @@ use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Illuminate\Support\Facades\Http;
+use App\Services\TelegramService;
+
 
 
 class keuanganController extends Controller
@@ -120,148 +123,6 @@ class keuanganController extends Controller
 }
 
 
-    //  public function showpengadaan(Request $request)
-    // {
-    //     $authUser = Auth::user();
-        
-    //     // Ambil query pencarian
-    //     $search = $request->input('search');
-    //     $statusFilter = $request->input('status');
-
-    //     /**
-    //      * ============================
-    //      * QUERY DASAR PENGADAAN (SEMUA)
-    //      * TAMPILKAN SEMUA STATUS KECUALI:
-    //      * - draft, revisi, diajukan, disetujui_koordinator
-    //      * ============================
-    //      */
-    //     $query = Pengajuan::with(['items', 'karyawan', 'bidang'])
-    //         ->whereNotIn('status', ['diajukan', 'draft', 'revisi', 'disetujui_koordinator','perlu survei perbaikan','disetujui_kabid'])
-    //         ->when($search, function ($q) use ($search) {
-    //             $q->where(function ($query) use ($search) {
-    //                 $query->where('no_pengajuan', 'like', "%{$search}%")
-    //                     ->orWhere('dasar_usulan', 'like', "%{$search}%")
-    //                     ->orWhereHas('items', function ($itemQuery) use ($search) {
-    //                         $itemQuery->where('nama_barang', 'like', "%{$search}%")
-    //                             ->orWhere('spesifikasi', 'like', "%{$search}%");
-    //                     });
-    //             });
-    //         })
-    //         ->when($statusFilter, function ($q) use ($statusFilter) {
-    //             $q->where('status', $statusFilter);
-    //         });
-
-    //     /**
-    //      * ============================
-    //      * DATA UNTUK TABEL SEMUA PENGAJUAN
-    //      * ============================
-    //      */
-    //     $allPengajuan = clone $query;
-    //     $allPengajuan = $allPengajuan->orderBy('created_at', 'desc')
-    //         ->paginate(10)
-    //         ->appends($request->all());
-
-    //     /**
-    //      * ============================
-    //      * STATISTIK DASHBOARD
-    //      * ============================
-    //      */
-    //     $stats = [
-    //         'total' => Pengajuan::whereNotIn('status', ['diajukan', 'draft', 'revisi', 'disetujui_koordinator'])->count(),
-    //         'draft' => Pengajuan::where('status', 'draft')->count(),
-    //         'diajukan' => Pengajuan::where('status', 'diajukan')->count(),
-    //         'disetujui' => Pengajuan::where('status', 'disetujui')->count(),
-    //         'ditolak' => Pengajuan::where('status', 'ditolak')->count(),
-    //         'menunggu_direktur' => Pengajuan::where('status', 'menunggu_direktur')->count(),
-    //         'disetujui_kabid' => Pengajuan::where('status', 'disetujui_kabid')->count(),
-    //     ];
-
-    //     return view('keuangan.pengadaan.pengadaan', compact(
-    //         'authUser',
-    //         'allPengajuan',
-    //         'search',
-    //         'statusFilter',
-    //         'stats'
-    //     ));
-    // }
-
-//     public function showpengadaan(Request $request)
-// {
-//     $authUser = Auth::user();
-
-//     $search       = $request->input('search');
-//     $statusFilter = $request->input('status');
-//     $kategoriFilter = $request->input('kategori', 'pengadaan'); // default: pengadaan
-
-//     $excludeStatus = [
-//         'diajukan', 'draft', 'revisi',
-//         'disetujui_koordinator', 'perlu survei perbaikan', 'disetujui_kabid'
-//     ];
-
-//     // ============================
-//     // QUERY DASAR (per kategori)
-//     // ============================
-//     $query = Pengajuan::with(['items', 'karyawan', 'bidang'])
-//         ->whereNotIn('status', $excludeStatus)
-//         ->where('kategori', $kategoriFilter)
-//         ->when($search, function ($q) use ($search) {
-//             $q->where(function ($query) use ($search) {
-//                 $query->where('no_pengajuan', 'like', "%{$search}%")
-//                     ->orWhere('dasar_usulan', 'like', "%{$search}%")
-//                     ->orWhereHas('items', function ($itemQuery) use ($search) {
-//                         $itemQuery->where('nama_barang', 'like', "%{$search}%")
-//                             ->orWhere('spesifikasi', 'like', "%{$search}%");
-//                     });
-//             });
-//         })
-//         ->when($statusFilter, function ($q) use ($statusFilter) {
-//             $q->where('status', $statusFilter);
-//         });
-
-//     // ============================
-//     // DATA TABEL
-//     // ============================
-//     $allPengajuan = (clone $query)
-//         ->orderBy('created_at', 'desc')
-//         ->paginate(10)
-//         ->appends($request->all());
-
-//     // ============================
-//     // STATISTIK (per kategori)
-//     // ============================
-//     $statsBase = Pengajuan::whereNotIn('status', $excludeStatus)
-//         ->where('kategori', $kategoriFilter);
-
-//     $stats = [
-//         'total'             => (clone $statsBase)->count(),
-//         'draft'             => (clone $statsBase)->where('status', 'draft')->count(),
-//         'diajukan'          => (clone $statsBase)->where('status', 'diajukan')->count(),
-//         'disetujui'         => (clone $statsBase)->where('status', 'disetujui')->count(),
-//         'ditolak'           => (clone $statsBase)->where('status', 'ditolak')->count(),
-//         'menunggu_direktur' => (clone $statsBase)->where('status', 'menunggu_direktur')->count(),
-//         'disetujui_kabid'   => (clone $statsBase)->where('status', 'disetujui_kabid')->count(),
-//     ];
-
-//     // ============================
-//     // COUNTER UNTUK BADGE TAB
-//     // ============================
-//     $countPengadaan    = Pengajuan::whereNotIn('status', $excludeStatus)
-//         ->where('kategori', 'pengadaan')->count();
-//     $countPemeliharaan = Pengajuan::whereNotIn('status', $excludeStatus)
-//         ->where('kategori', 'pemeliharaan')->count();
-
-//     return view('keuangan.pengadaan.pengadaan', compact(
-//         'authUser',
-//         'allPengajuan',
-//         'search',
-//         'statusFilter',
-//         'kategoriFilter',
-//         'stats',
-//         'countPengadaan',
-//         'countPemeliharaan'
-//     ));
-// }
-
 public function showpengadaan(Request $request)
 {
     $authUser = Auth::user();
@@ -285,7 +146,7 @@ public function showpengadaan(Request $request)
 
     $excludeStatus = [
         'diajukan', 'draft', 'revisi',
-        'disetujui_koordinator', 'perlu survei perbaikan', 'disetujui_kabid'
+        'disetujui_koordinator', 'perlu survei perbaikan','ditolak_kabid'
     ];
 
     // ============================
@@ -407,62 +268,187 @@ public function showpengadaan(Request $request)
     }
 
 
-    public function verifikasiLengkap(Request $request, $id)
+    
+public function verifikasiLengkap(Request $request, $id)
 {
     $request->validate([
-        // 'status_verifikasi' => 'required|in:disetujui_koordinator,ditolak,revisi',
-        // 'catatan_verifikasi' => 'required|string|min:5',
         'id_keuangan' => 'required'
     ]);
-    
+
     $pengajuan = Pengajuan::findOrFail($id);
+
     $pengajuan->update([
         'status' => 'menunggu_kpa',
         'log_status_keuangan' => 'disetujui_keuangan',
         'total_disetujui' => $pengajuan->total_pengajuan,
-        'id_keuangan' =>  $request->id_keuangan,
+        'id_keuangan' => $request->id_keuangan,
         'disetujui_keuangan_at' => now(),
-        'catatan_keuangan' => request('catatan_keuangan')
+        'catatan_keuangan' => $request->catatan_keuangan
     ]);
-    return redirect()->route('keuangan.pengadaan')->with('success', 'Pengajuan berhasil diverifikasi (anggaran tersedia penuh).');
+
+    // NOTIFIKASI TELEGRAM KE KPA
+    $kpas = User::where(function ($query) {
+            $query->where('role', 'kpa')
+                  ->orWhere('role2', 'kpa');
+        })
+        ->whereNotNull('telegram_chat_id')
+        ->where('telegram_chat_id', '!=', '')
+        ->get();
+
+    $token = config('services.telegram.bot_token');
+
+    if ($token) {
+        foreach ($kpas as $kpa) {
+            try {
+                $response = Http::timeout(15)->post(
+                    "https://api.telegram.org/bot{$token}/sendMessage",
+                    [
+                        'chat_id' => $kpa->telegram_chat_id,
+                        'text' => "📢 PENGAJUAN DITERUSKAN KE KPA\n\n"
+                            . "Nomor Pengajuan: {$pengajuan->id}\n"
+                            . "Status: DISETUJUI KEUANGAN\n"
+                            . "Jenis: Anggaran tersedia penuh\n"
+                            . "Total Disetujui: Rp " . number_format($pengajuan->total_pengajuan, 0, ',', '.') . "\n\n"
+                            . "Silakan buka aplikasi Fixora untuk pemeriksaan selanjutnya."
+                    ]
+                );
+
+                if (!$response->successful()) {
+                    Log::error('Telegram gagal ke KPA', [
+                        'kpa_id' => $kpa->id,
+                        'response' => $response->body()
+                    ]);
+                }
+
+            } catch (\Throwable $e) {
+                Log::error('Error Telegram KPA: ' . $e->getMessage());
+            }
+        }
+    }
+
+    return redirect()->route('keuangan.pengadaan')
+        ->with('success', 'Pengajuan berhasil diverifikasi (anggaran tersedia penuh).');
 }
 
-public function verifikasiSebagian(Request $request, $id)
-{
-    request()->validate([
-        'total_disetujui' => 'required',
-        'id_keuangan' => 'required',
-        'catatan_keuangan' => 'nullable'
-    ]);
-    
-    $pengajuan = Pengajuan::findOrFail($id);
-    $pengajuan->update([
-        'status' => 'menunggu_kpa',
-         'log_status_keuangan' => 'sebagian',
-        'total_disetujui' => $request->total_disetujui,
-        'id_keuangan' =>  $request->id_keuangan,
-        'disetujui_keuangan_at' => now(),
-        'catatan_keuangan' => $request->catatan_keuangan,
-    ]);
-    return redirect()->route('keuangan.pengadaan')->with('success', 'Pengajuan berhasil diverifikasi (anggaran sebagian).');
-}
 
-public function tolak(Request $request, $id)
-{
-    request()->validate([
-        'alasan_tolak' => 'required|min:5'
-    ]);
-    
-    $pengajuan = Pengajuan::findOrFail($id);
-    $pengajuan->update([
-        'status' => 'ditolak',
-         'log_status_keuangan' => 'ditolak_keuangan',
-        'id_keuangan' =>  $request->id_keuangan,
-        'disetujui_keuangan_at' => now(),
-        'catatan_keuangan' => $request->alasan_tolak,
-    ]);
- return redirect()->route('keuangan.pengadaan')->with('success', 'Pengajuan ditolak oleh Keuangan.');
-}
+    public function verifikasiSebagian(Request $request, $id)
+    {
+        $request->validate([
+            'total_disetujui' => 'required',
+            'id_keuangan' => 'required',
+            'catatan_keuangan' => 'nullable'
+        ]);
+
+        $pengajuan = Pengajuan::findOrFail($id);
+
+        $pengajuan->update([
+            'status' => 'menunggu_kpa',
+            'log_status_keuangan' => 'sebagian',
+            'total_disetujui' => $request->total_disetujui,
+            'id_keuangan' => $request->id_keuangan,
+            'disetujui_keuangan_at' => now(),
+            'catatan_keuangan' => $request->catatan_keuangan,
+        ]);
+
+        // NOTIFIKASI TELEGRAM KE KPA
+        $kpas = User::where(function ($query) {
+                $query->where('role', 'kpa')
+                    ->orWhere('role2', 'kpa');
+            })
+            ->whereNotNull('telegram_chat_id')
+            ->where('telegram_chat_id', '!=', '')
+            ->get();
+
+        $token = config('services.telegram.bot_token');
+
+        if ($token) {
+            foreach ($kpas as $kpa) {
+                try {
+                    $response = Http::timeout(15)->post(
+                        "https://api.telegram.org/bot{$token}/sendMessage",
+                        [
+                            'chat_id' => $kpa->telegram_chat_id,
+                            'text' => "📢 PENGAJUAN DITERUSKAN KE KPA\n\n"
+                                . "Nomor Pengajuan: {$pengajuan->id}\n"
+                                . "Status: DISETUJUI SEBAGIAN\n"
+                                . "Total Disetujui: Rp " . number_format((float) $request->total_disetujui, 0, ',', '.') . "\n\n"
+                                . "Silakan buka aplikasi Fixora untuk pemeriksaan selanjutnya."
+                        ]
+                    );
+
+                    if (!$response->successful()) {
+                        Log::error('Telegram gagal ke KPA', [
+                            'kpa_id' => $kpa->id,
+                            'response' => $response->body()
+                        ]);
+                    }
+
+                } catch (\Throwable $e) {
+                    Log::error('Error Telegram KPA: ' . $e->getMessage());
+                }
+            }
+        }
+
+        return redirect()->route('keuangan.pengadaan')
+            ->with('success', 'Pengajuan berhasil diverifikasi (anggaran sebagian).');
+    }
+
+
+    public function tolak(Request $request, $id)
+    {
+        $request->validate([
+            'alasan_tolak' => 'required|min:5'
+        ]);
+
+        $pengajuan = Pengajuan::findOrFail($id);
+
+        $pengajuan->update([
+            'status' => 'ditolak',
+            'log_status_keuangan' => 'ditolak_keuangan',
+            'id_keuangan' => $request->id_keuangan,
+            'disetujui_keuangan_at' => now(),
+            'catatan_keuangan' => $request->alasan_tolak,
+        ]);
+
+        // NOTIFIKASI TELEGRAM KE PEMOHON
+        $user = User::where('karyawan_id', $pengajuan->karyawan_id)
+            ->whereNotNull('telegram_chat_id')
+            ->where('telegram_chat_id', '!=', '')
+            ->first();
+
+        $token = config('services.telegram.bot_token');
+
+        if ($token && $user) {
+            try {
+                $response = Http::timeout(15)->post(
+                    "https://api.telegram.org/bot{$token}/sendMessage",
+                    [
+                        'chat_id' => $user->telegram_chat_id,
+                        'text' => "❌ PENGAJUAN DITOLAK KEUANGAN\n\n"
+                            . "Nomor Pengajuan: {$pengajuan->id}\n"
+                            . "Status: DITOLAK\n"
+                            . "Alasan: {$request->alasan_tolak}\n\n"
+                            . "Silakan buka aplikasi Fixora untuk melihat detail pengajuan."
+                    ]
+                );
+
+                if (!$response->successful()) {
+                    Log::error('Telegram gagal ke Pemohon', [
+                        'user_id' => $user->id,
+                        'response' => $response->body()
+                    ]);
+                }
+
+            } catch (\Throwable $e) {
+                Log::error('Error Telegram Pemohon: ' . $e->getMessage());
+            }
+        }
+
+        return redirect()->route('keuangan.pengadaan')
+            ->with('success', 'Pengajuan ditolak oleh Keuangan.');
+    }
+
+
 
  public function reportPengadaan(Request $request)
     {

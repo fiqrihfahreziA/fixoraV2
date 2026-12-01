@@ -7,6 +7,7 @@ use App\Http\Controllers\AtasanController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\keuanganController;
 use App\Http\Controllers\TelegramController;
+
 // Route::get('/admin/login', function () {
 //     return view('auth.admin-login');
 // })->name('admin.login');
@@ -33,7 +34,8 @@ Route::middleware(['auth', 'role:keuangan'])
         Route::get('/report/pengadaan', [KeuanganController::class, 'reportPengadaan'])->name('reportPengadaan');
         Route::get('/pengadaan/export', [KeuanganController::class, 'exportExcel'])
             ->name('export.csv');
-        
+        Route::get('/telegram/connect', [\App\Http\Controllers\TelegramController::class,'connect'
+            ])->name('telegram.connect');
 
     });
 

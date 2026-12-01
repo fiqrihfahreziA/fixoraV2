@@ -284,10 +284,10 @@
                                                     data-tgl-koordinator="{{ $pengajuan->diterima_at }}"
                                                     data-tgl-kabid="{{ $pengajuan->disetujui_kabid_at }}"
                                                     data-tgl-keuangan="{{ $pengajuan->disetujui_keuangan_at }}"
-                                                    data-tgl-ppk="{{ $pengajuan->ppk_at }}"
+                                                    {{-- data-tgl-ppk="{{ $pengajuan->ppk_at }}" --}}
                                                     data-tgl-kpa="{{ $pengajuan->kpa }}"
                                                     data-tgl-direktur="{{ $pengajuan->disetujui_direktur_at }}"
-                                                    data-tgl-selesai="{{ $pengajuan->updated_at }}"
+                                                    data-tgl-selesai="{{ $pengajuan->selesai_at }}"
                                                     onclick="showDetail(this)" title="Detail">
                                                 <i class="bi bi-eye"></i>
                                             </button>
@@ -756,7 +756,6 @@ function showDetail(btn) {
         var trackerSteps = [
             {label: 'Diajukan', kolom: 'tglDiajukan'}, {label: 'Koordinator', kolom: 'tglKoordinator'},
             {label: 'Kabid', kolom: 'tglKabid'}, {label: 'Keuangan', kolom: 'tglKeuangan'},
-            {label: 'PPK', kolom: 'tglPpk'}, {label: 'KPA', kolom: 'tglKpa'},
             {label: 'Direktur', kolom: 'tglDirektur'}, {label: 'Selesai', kolom: 'tglSelesai'},
         ];
         

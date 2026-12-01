@@ -1,3 +1,4 @@
+
 @extends('layouts.pengadaan.kpa')
 
 @section('content')
@@ -25,11 +26,50 @@
 
             <div class="card shadow-sm">
                 <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0"><i class="bi bi-person-circle"></i> Profile Saya</h5>
+                    <h5 class="mb-0">
+                        <i class="bi bi-person-circle"></i> Profile Saya
+                    </h5>
                 </div>
+
                 <div class="card-body">
 
-                    <form action="{{ route('kpa.profile.karyawan.update') }}" method="POST" enctype="multipart/form-data">
+                      {{-- NOTIFIKASI TELEGRAM --}}
+                    <div class="alert alert-info mt-4 mb-0">
+
+                        <h6 class="fw-bold">
+                            <i class="bi bi-telegram"></i>
+                            Notifikasi Telegram
+                        </h6>
+
+                        @if($authUser->telegram_chat_id)
+
+                            <p class="mb-2 text-success">
+                                <i class="bi bi-check-circle-fill"></i>
+                                Telegram sudah terhubung.
+                            </p>
+
+                        @else
+
+                            <p class="mb-2">
+                                Hubungkan Telegram agar menerima
+                                pemberitahuan ketika pengajuan diteruskan
+                                kepada KPA.
+                            </p>
+
+                            <a href="{{ route('kpa.telegram.connect') }}"
+                               class="btn btn-info text-white">
+                                <i class="bi bi-telegram"></i>
+                                Hubungkan Telegram
+                            </a>
+
+                        @endif
+
+                    </div>
+
+                    <form action="{{ route('kpa.profile.karyawan.update') }}"
+                          method="POST"
+                          enctype="multipart/form-data">
+
                         @csrf
                         @method('PUT')
 
@@ -38,19 +78,26 @@
                             <!-- Nama -->
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">Nama</label>
-                                <input type="text" name="nama" class="form-control"
-                                       value="{{ old('nama', $authUser->name ?? ($authUser->karyawan->nama ?? '')) }}" required>
+                                <input type="text"
+                                       name="nama"
+                                       class="form-control"
+                                       value="{{ old('nama', $authUser->name ?? ($authUser->karyawan->nama ?? '')) }}"
+                                       required>
                             </div>
 
                             <!-- NIP -->
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">NIP</label>
-                                <input type="text" name="nip" class="form-control"
-                                       value="{{ old('nip', $authUser->karyawan->nip ?? '') }}" required>
+                                <input type="text"
+                                       name="nip"
+                                       class="form-control"
+                                       value="{{ old('nip', $authUser->karyawan->nip ?? '') }}"
+                                       required>
                             </div>
 
-                            <!-- Jabatan (Di-comment sesuai kode Anda) -->
-                            {{-- <div class="col-md-6">
+                            <!-- Jabatan -->
+                            {{--
+                            <div class="col-md-6">
                                 <label class="form-label fw-semibold">Jabatan</label>
                                 <select name="jabatan" class="form-select" required>
                                     <option value="">-- Pilih Jabatan --</option>
@@ -61,17 +108,20 @@
                                         </option>
                                     @endforeach
                                 </select>
-                            </div> --}}
+                            </div>
+                            --}}
 
-                            <!-- Ruangan (pakai datalist, bisa diketik untuk cari) -->
+                            <!-- Ruangan -->
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">Ruangan</label>
+
                                 <input list="list-ruangan"
                                        name="ruangan"
                                        class="form-control"
                                        placeholder="Ketik untuk mencari ruangan..."
                                        value="{{ old('ruangan', $authUser->karyawan->ruangan ?? '') }}"
                                        required>
+
                                 <datalist id="list-ruangan">
                                     @foreach($daftarRuangan as $r)
                                         <option value="{{ $r }}"></option>
@@ -81,9 +131,10 @@
 
                             <!-- TTD -->
                             <div class="col-md-12">
-                                <label class="form-label fw-semibold">Tanda Tangan</label>
+                                <label class="form-label fw-semibold">
+                                    Tanda Tangan
+                                </label>
 
-                                {{-- PENGECEKAN YANG BENAR: Cek dari tabel karyawan --}}
                                 @if($authUser->karyawan && $authUser->karyawan->ttd)
                                     <div class="mb-2">
                                         <img src="{{ asset('storage/ttd/' . $authUser->karyawan->ttd) }}"
@@ -92,13 +143,19 @@
                                              style="max-height:120px">
                                     </div>
                                 @else
-                                    <p class="text-muted fst-italic mt-2">Belum ada tanda tangan</p>
+                                    <p class="text-muted fst-italic mt-2">
+                                        Belum ada tanda tangan
+                                    </p>
                                 @endif
 
-                                <input type="file" name="ttd" class="form-control mt-2"
+                                <input type="file"
+                                       name="ttd"
+                                       class="form-control mt-2"
                                        accept="image/png,image/jpeg,image/jpg">
+
                                 <small class="text-muted">
-                                    Format: JPG / PNG (maks 2MB). Kosongkan jika tidak ingin mengganti.
+                                    Format: JPG / PNG (maks 2MB).
+                                    Kosongkan jika tidak ingin mengganti.
                                 </small>
                             </div>
 
@@ -108,10 +165,16 @@
                             <button type="submit" class="btn btn-primary">
                                 💾 Simpan Perubahan
                             </button>
-                            <a href="{{ url()->previous() }}" class="btn btn-secondary">Batal</a>
+
+                            <a href="{{ url()->previous() }}"
+                               class="btn btn-secondary">
+                                Batal
+                            </a>
                         </div>
 
                     </form>
+
+                  
 
                 </div>
             </div>

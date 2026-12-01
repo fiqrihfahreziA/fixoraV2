@@ -30,7 +30,7 @@
 
         /* === FRAME UTAMA === */
         .main-frame {
-            width: 190mm;          /* lebar A4 portrait (210mm) - margin kiri/kanan (2 x 10mm) */
+            width: 190mm;
             max-width: 190mm;
             margin: 0 auto;
             padding: 0;
@@ -38,7 +38,6 @@
             position: relative;
         }
 
-        /* Tampilan di layar: tampak seperti lembar kertas */
         @media screen {
             body { background: #e9e9ec; padding: 24px 0 90px; }
             .main-frame {
@@ -349,7 +348,6 @@
                 border: none;
                 padding: 0;
                 box-shadow: none;
-                /* Jangan pakai width:100%, supaya tetap di tengah */
                 width: 190mm !important;
                 max-width: 190mm !important;
                 margin-left: auto !important;
@@ -416,7 +414,6 @@
                 <img src="{{ asset('gambar/rsmz.png') }}" alt="Logo RSUD">
             </div>
         </div>
-        <!-- ===== JUDUL DOKUMEN ===== -->
         <div class="header-doc-title">
             FORMULIR PERENCANAAN PENGADAAN / PEMELIHARAAN BARANG
         </div>
@@ -628,15 +625,14 @@
         <thead>
             <tr>
                 <th colspan="2" style="border-right: 2px solid #000;">Telaah Unit Terkait</th>
-                <th colspan="4">Verifikasi Berjenjang</th>
+                <th colspan="3">Verifikasi Berjenjang</th>
             </tr>
             <tr>
-                <th style="width: 14.2%;">Penerima</th>
-                <th style="width: 14.2%; border-right: 2px solid #000;">Kabid</th>
-                <th style="width: 17.9%;">PPK</th>
-                <th style="width: 17.9%;">Keuangan</th>
-                <th style="width: 17.9%;">KPA</th>
-                <th style="width: 17.9%;">Direktur</th>
+                <th style="width: 16%;">Penerima</th>
+                <th style="width: 16%; border-right: 2px solid #000;">Kabid</th>
+                <th style="width: 22.6%;">Keuangan</th>
+                <th style="width: 22.6%;">KPA</th>
+                <th style="width: 22.6%;">Direktur</th>
             </tr>
         </thead>
         <tbody>
@@ -656,28 +652,21 @@
                     <div><span class="checklist-box {{ $status_atasan == 'dipertimbangkan' ? 'checked' : '' }}">{{ $status_atasan == 'dipertimbangkan' ? '✓' : '' }}</span> Pertimbang</div>
                     <div><span class="checklist-box {{ $status_atasan == 'ditolak_kabid' ? 'checked' : '' }}">{{ $status_atasan == 'ditolak_kabid' ? '✓' : '' }}</span> Tolak</div>
                 </td>
-                <!-- Kolom 3: PPK -->
-                <td class="verif-options">
-                    @php $status_ppk = $pengajuan->log_ppk ?? ''; @endphp
-                    <div><span class="checklist-box {{ $status_ppk == 'disetujui_ppk' ? 'checked' : '' }}">{{ $status_ppk == 'Disetujui oleh PPK' ? '✓' : '' }}</span> Setuju</div>
-                    <div><span class="checklist-box {{ $status_ppk == 'dipertimbangkan_ppk' ? 'checked' : '' }}">{{ $status_ppk == 'dipertimbangkan' ? '✓' : '' }}</span> Pertimbang</div>
-                    <div><span class="checklist-box {{ $status_ppk == 'ditolak_ppk' ? 'checked' : '' }}">{{ $status_ppk == 'ditolak_ppk' ? '✓' : '' }}</span> Tolak</div>
-                </td>
-                <!-- Kolom 4: Keuangan -->
+                <!-- Kolom 3: Keuangan -->
                 <td class="verif-options">
                     @php $status_keuangan = $pengajuan->log_status_keuangan ?? ''; @endphp
                     <div><span class="checklist-box {{ $status_keuangan == 'disetujui_keuangan' ? 'checked' : '' }}">{{ $status_keuangan == 'disetujui_keuangan' ? '✓' : '' }}</span> Tersedia</div>
                     <div><span class="checklist-box {{ $status_keuangan == 'sebagian' ? 'checked' : '' }}">{{ $status_keuangan == 'sebagian' ? '✓' : '' }}</span> Sebagian</div>
                     <div><span class="checklist-box {{ $status_keuangan == 'tidak_tersedia' ? 'checked' : '' }}">{{ $status_keuangan == 'tidak_tersedia' ? '✓' : '' }}</span> Kosong</div>
                 </td>
-                <!-- Kolom 5: KPA -->
+                <!-- Kolom 4: KPA -->
                 <td class="verif-options">
                     @php $status_kpa = $pengajuan->log_kpa ?? ''; @endphp
                     <div><span class="checklist-box {{ $status_kpa == 'disetujui_kpa' ? 'checked' : '' }}">{{ $status_kpa == 'Disetujui oleh KPA' ? '✓' : '' }}</span> Setuju</div>
                     <div><span class="checklist-box {{ $status_kpa == 'dipertimbangkan_kpa' ? 'checked' : '' }}">{{ $status_kpa == 'dipertimbangkan_kpa' ? '✓' : '' }}</span> Pertimbang</div>
                     <div><span class="checklist-box {{ $status_kpa == 'ditolak_kpa' ? 'checked' : '' }}">{{ $status_kpa == 'ditolak_kpa' ? '✓' : '' }}</span> Tolak</div>
                 </td>
-                <!-- Kolom 6: Direktur -->
+                <!-- Kolom 5: Direktur -->
                 <td class="verif-options">
                     @php $status_direktur = $pengajuan->log_status_direktur ?? ''; @endphp
                     <div><span class="checklist-box {{ $status_direktur == 'disetujui' ? 'checked' : '' }}">{{ $status_direktur == 'disetujui' ? '✓' : '' }}</span> Setuju</div>
@@ -690,7 +679,6 @@
             <tr>
                 <td class="note-cell"><strong>Note :</strong><br> {{ $pengajuan->catatan_unit ?? '' }}</td>
                 <td class="note-cell" style="border-right: 2px solid #000;"><strong>Note :</strong><br> {{ $pengajuan->catatan_bidang ?? '' }}</td>
-                <td class="note-cell"><strong>Note :</strong><br> {{ $pengajuan->catatan_ppk ?? '' }}</td>
                 <td class="note-cell"><strong>Note :</strong><br> {{ $pengajuan->catatan_keuangan ?? '' }}</td>
                 <td class="note-cell"><strong>Note :</strong><br> {{ $pengajuan->catatan_kpa ?? '' }}</td>
                 <td class="note-cell"><strong>Note :</strong><br> {{ $pengajuan->catatan_direktur ?? '' }}</td>
@@ -748,32 +736,7 @@
                     </div>
                 </td>
 
-                <!-- 3. PPK -->
-                <td>
-                    <div class="sign-box">
-                        <div class="sign-title">Nama & Paraf:</div>
-                        <div class="sign-qr">
-                            @if($pengajuan->ppk && $pengajuan->ppk->ttd)
-                                @php
-                                    $tgl = $pengajuan->disetujui_ppk_at ? \Carbon\Carbon::parse($pengajuan->disetujui_ppk_at) : now();
-                                    $qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" . urlencode("Ditandatangani oleh: " . $pengajuan->ppk->nama . "\nTanggal: " . $tgl->format('d-m-Y'));
-                                @endphp
-                                <img src="{{ $qrUrl }}" alt="QR Code" />
-                            @else
-                                <div style="font-size: 8pt; font-style: italic; color: #999;">(TTD)</div>
-                            @endif
-                        </div>
-                        <div class="sign-name">{{ $pengajuan->ppk->nama ?? '' }}</div>
-                        <div class="sign-nip">NIP. {{ $pengajuan->ppk->nip ?? '' }}</div>
-                        <div class="sign-date" style="font-size: 7pt; color: #333; margin-top: 2px;">
-                            @if($pengajuan->ppk_at)
-                                {{ \Carbon\Carbon::parse($pengajuan->ppk_at)->translatedFormat('l, d F Y - H:i') }}
-                            @endif
-                        </div>
-                    </div>
-                </td>
-
-                <!-- 4. KEUANGAN -->
+                <!-- 3. KEUANGAN -->
                 <td>
                     <div class="sign-box">
                         <div class="sign-title">Nama & Paraf:</div>
@@ -798,14 +761,14 @@
                     </div>
                 </td>
 
-                <!-- 5. KPA -->
+                <!-- 4. KPA -->
                 <td>
                     <div class="sign-box">
                         <div class="sign-title">Nama & Paraf:</div>
                         <div class="sign-qr">
                             @if($pengajuan->kpaa && $pengajuan->kpaa->ttd)
                                 @php
-                                    $tgl = $pengajuan->disetujui_kpa_at ? \Carbon\Carbon::parse($pengajuan->kpa) : now();
+                                    $tgl = $pengajuan->disetujui_kpa_at ? \Carbon\Carbon::parse($pengajuan->disetujui_kpa_at) : now();
                                     $qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" . urlencode("Ditandatangani oleh: " . $pengajuan->kpaa->nama . "\nTanggal: " . $tgl->format('d-m-Y'));
                                 @endphp
                                 <img src="{{ $qrUrl }}" alt="QR Code" />
@@ -816,14 +779,14 @@
                         <div class="sign-name">{{ $pengajuan->kpaa->nama ?? '' }}</div>
                         <div class="sign-nip">NIP. {{ $pengajuan->kpaa->nip ?? '' }}</div>
                         <div class="sign-date" style="font-size: 7pt; color: #333; margin-top: 2px;">
-                            @if($pengajuan->kpa)
-                                {{ \Carbon\Carbon::parse($pengajuan->kpa)->translatedFormat('l, d F Y - H:i') }}
+                            @if($pengajuan->disetujui_kpa_at)
+                                {{ \Carbon\Carbon::parse($pengajuan->disetujui_kpa_at)->translatedFormat('l, d F Y - H:i') }}
                             @endif
                         </div>
                     </div>
                 </td>
 
-                <!-- 6. DIREKTUR -->
+                <!-- 5. DIREKTUR -->
                 <td>
                     <div class="sign-box">
                         <div class="sign-title">Nama & Paraf:</div>
@@ -927,11 +890,6 @@
             <div>1. Analisis kebutuhan.</div>
         </div>
     </div>
-
-    <!-- ===== FOOTER ===== -->
-    {{-- <div class="footer-print">
-        Dicetak pada : {{ date('d F Y H:i:s') }} &nbsp;|&nbsp; Dokumen ini adalah cetakan resmi dari sistem FixoraV2
-    </div> --}}
 
 </div>
 <!-- ===== END FRAME UTAMA ===== -->

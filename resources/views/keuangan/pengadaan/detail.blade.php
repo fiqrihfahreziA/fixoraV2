@@ -43,10 +43,10 @@
                         <i class="bi bi-calendar3 me-1"></i>
                         Diajukan: {{ isset($pengajuan->created_at) ? date('d M Y H:i', strtotime($pengajuan->created_at)) : '-' }}
                     </small>
-                    @if(isset($pengajuan->menunggu_keuangan_at) && $pengajuan->menunggu_keuangan_at)
+                    @if(isset($pengajuan->disetujui_kabid_at) && $pengajuan->disetujui_kabid_at)
                     <small class="text-success">
                         <i class="bi bi-check-circle me-1"></i>
-                        Disetujui Atasan: {{ date('d M Y H:i', strtotime($pengajuan->menunggu_keuangan_at)) }}
+                        Disetujui Atasan: {{ date('d M Y H:i', strtotime($pengajuan->disetujui_kabid_at)) }}
                     </small>
                     @endif
                 </div>
@@ -128,7 +128,7 @@
 <!-- ============================================ -->
 <!-- PANEL VERIFIKASI (SIMPLE) -->
 <!-- ============================================ -->
-@if(in_array($pengajuan->status ?? '', ['menunggu_keuangan', 'sesuai standard']))
+@if(in_array($pengajuan->status ?? '', ['disetujui_kabid', 'sesuai standard']))
 <div class="card border-0 shadow-sm mb-4" style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);">
     <div class="card-body p-4">
         <div class="row align-items-center g-3">
@@ -279,7 +279,7 @@
                         <div class="info-item bg-primary bg-opacity-10">
                             <div class="label">Status Persetujuan</div>
                             <div class="value">
-                                @if(isset($pengajuan->menunggu_keuangan_at) && $pengajuan->menunggu_keuangan_at)
+                                @if(isset($pengajuan->disetujui_kabid_at) && $pengajuan->disetujui_kabid_at)
                                     <span class="badge bg-success">Sudah Menyetujui</span>
                                 @else
                                     <span class="badge bg-warning">Menunggu Persetujuan</span>
@@ -290,7 +290,7 @@
                     <div class="col-md-6">
                         <div class="info-item bg-primary bg-opacity-10">
                             <div class="label">Tanggal Persetujuan</div>
-                            <div class="value">{{ isset($pengajuan->menunggu_keuangan_at) && $pengajuan->menunggu_keuangan_at ? date('d M Y H:i', strtotime($pengajuan->menunggu_keuangan_at)) : '-' }}</div>
+                            <div class="value">{{ isset($pengajuan->disetujui_kabid_at) && $pengajuan->disetujui_kabid_at ? date('d M Y H:i', strtotime($pengajuan->disetujui_kabid_at)) : '-' }}</div>
                         </div>
                     </div>
                     @if(isset($pengajuan->catatan_bidang) && $pengajuan->catatan_bidang)
@@ -515,16 +515,16 @@
                     </div>
 
                     <div class="timeline-item">
-                        <div class="timeline-icon {{ isset($pengajuan->menunggu_keuangan_at) && $pengajuan->menunggu_keuangan_at ? 'bg-success' : 'bg-secondary' }}">
+                        <div class="timeline-icon {{ isset($pengajuan->disetujui_kabid_at) && $pengajuan->disetujui_kabid_at ? 'bg-success' : 'bg-secondary' }}">
                             <i class="bi bi-person-up text-white"></i>
                         </div>
                         <div class="timeline-content">
                             <h6 class="fw-bold mb-0">2. Persetujuan Atasan</h6>
                             <small class="text-muted">{{ $pengajuan->atasan->nama ?? 'Atasan' }}</small>
-                            @if(isset($pengajuan->menunggu_keuangan_at) && $pengajuan->menunggu_keuangan_at)
+                            @if(isset($pengajuan->disetujui_kabid_at) && $pengajuan->disetujui_kabid_at)
                                 <p class="mb-0 small text-success">
                                     <i class="bi bi-check-circle"></i> Disetujui 
-                                    {{ date('d M Y', strtotime($pengajuan->menunggu_keuangan_at)) }}
+                                    {{ date('d M Y', strtotime($pengajuan->disetujui_kabid_at)) }}
                                 </p>
                             @else
                                 <p class="mb-0 small text-warning">⏳ Menunggu persetujuan</p>

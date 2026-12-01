@@ -279,11 +279,11 @@ MODAL DETAIL
     $stepDates = [
         0 => $pengajuan->diterima_at ?? null,
         1 => $pengajuan->disetujui_kabid_at ?? null,
-        3 => $pengajuan->ppk_at ?? null,
+        // 3 => $pengajuan->ppk_at ?? null,
         2 => $pengajuan->disetujui_keuangan_at ?? null,
-        4 => $pengajuan->kpa ?? null,
-        5 => $pengajuan->disetujui_direktur_at ?? null,
-        6 => $pengajuan->selesai_at ?? null,
+        3 => $pengajuan->kpa ?? null,
+        4 => $pengajuan->disetujui_direktur_at ?? null,
+        5 => $pengajuan->selesai_at ?? null,
     ];
 
     $isTrackable = !in_array($pengajuan->status, ['draft', 'revisi', 'ditolak', 'ditunda']);
@@ -433,7 +433,7 @@ MODAL DETAIL
                                 ['label' => 'Koordinator'],
                                 ['label' => 'Kabid'],
                                 ['label' => 'Keuangan'],
-                                ['label' => 'PPK'],
+                                // ['label' => 'PPK'],
                                 ['label' => 'KPA'],
                                 ['label' => 'Direktur'],
                                 ['label' => 'Selesai'],

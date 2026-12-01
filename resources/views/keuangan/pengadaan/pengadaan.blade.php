@@ -300,7 +300,7 @@
                                                 <i class="bi bi-eye"></i>
                                             </button>
 
-                                            @if(in_array($pengajuan->status, ['menunggu_keuangan']))
+                                            @if(in_array($pengajuan->status, ['disetujui_kabid']))
                                                 <a href="{{ route('keuangan.pengadaan.detail', $pengajuan->id) }}"
                                                 class="btn btn-sm btn-outline-success rounded-3"
                                                 title="Verifikasi Keuangan">
@@ -308,11 +308,11 @@
                                                 </a>
                                             @endif
 
-                                            @if($pengajuan->status == 'disetujui')
+                                            {{-- @if($pengajuan->status == 'disetujui')
                                                 <a href="#" class="btn btn-sm btn-outline-success rounded-3" data-bs-toggle="tooltip" title="Cetak">
                                                     <i class="bi bi-printer"></i>
                                                 </a>
-                                            @endif
+                                            @endif --}}
                                         </div>
                                     </td>
                                 </tr>
@@ -427,11 +427,11 @@
         0 => $pengajuan->tanggal_pengajuan ?? $pengajuan->created_at ?? null,
         1 => $pengajuan->diterima_at ?? null,
         2 => $pengajuan->disetujui_kabid_at ?? null,
-        3 => $pengajuan->ppk_at ?? null,
-        4 => $pengajuan->disetujui_keuangan_at ?? null,
-        5 => $pengajuan->kpa ?? null,
-        6 => $pengajuan->disetujui_direktur_at ?? null,
-        7 => $pengajuan->updated_at ?? null,
+        // 3 => $pengajuan->ppk_at ?? null,
+        3 => $pengajuan->disetujui_keuangan_at ?? null,
+        4 => $pengajuan->kpa ?? null,
+        5 => $pengajuan->disetujui_direktur_at ?? null,
+        6 => $pengajuan->updated_at ?? null,
     ];
 
     $isTrackable = !in_array($pengajuan->status, ['draft', 'revisi', 'ditolak', 'ditolak_penerima', 'ditunda']);
@@ -531,7 +531,7 @@
                                 ['label' => 'Koordinator'],
                                 ['label' => 'Kabid'],
                                 ['label' => 'Keuangan'],
-                                ['label' => 'PPK'],
+                                // ['label' => 'PPK'],
                                 ['label' => 'KPA'],
                                 ['label' => 'Direktur'],
                                 ['label' => 'Selesai'],
